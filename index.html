@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Барабанный тренажёр с микрофоном и нотами v8 (размер 2/4 — Упражнения 1–5)</title>
+  <title>Барабанный тренажёр с микрофоном и нотами v9 (размер 2/4 — Упражнения 1–5)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -434,7 +434,7 @@
   <div class="container">
     <h1>🥁 Барабанный тренажёр с микрофоном и нотами (2/4)</h1>
     <div class="subtitle">
-      Упражнения №1–№5: отсчёт 4 — 3 — 2 — 1 в выбранном темпе, затем ритм и проверка попаданий в ноты и доли
+      Упражнения №1–№5: отсчёт 4 — 3 — 2 — 1 в выбранном темпе, классический деревянный метроном и проверка попаданий в ноты и доли
     </div>
 
     <div class="card">
@@ -546,7 +546,7 @@
       </div>
 
       <div class="tip">
-        Почему звук тише при включении микрофона: Android и iOS при запуске микрофона переводят телефон из режима «Медиа» в режим «Разговор» (уменьшая громкость динамика). В этой версии добавлен усилитель клика («Громкость клика» до 300%) с пробивным тембром, а боковыми кнопками телефона теперь регулируется «Громкость при разговоре».
+        Совет: при включении микрофона телефон переходит в режим разговора — боковыми кнопками телефона можно прибавить громкость динамика.
       </div>
     </div>
   </div>
@@ -637,6 +637,7 @@
     let audioCtx = null;
     let outGainNode = null;
     let compressorNode = null;
+    let noiseBuffer = null;
     let micStream = null;
     let analyser = null;
     let micGainNode = null;
@@ -675,7 +676,6 @@
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // Мастер-усилитель и лимитер для громкого чистого метронома на динамике телефона
         outGainNode = audioCtx.createGain();
         outGainNode.gain.setValueAtTime(parseInt(volSlider.value, 10) / 100, audioCtx.currentTime);
 
@@ -688,37 +688,71 @@
 
         outGainNode.connect(compressorNode);
         compressorNode.connect(audioCtx.destination);
+
+        // Буфер короткого белого шума для имитации сухого деревянного удара маятника
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.03);
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
       }
     }
 
-    // Пробивной щелчок метронома (square + sine), хорошо слышимый даже в разговорном профиле телефона
-    function playClick(freq = 1100, vol = 0.85, duration = 0.055) {
+    // Классический звук механического/деревянного метронома (короткий сухой "ток" с резонансом корпуса)
+    function playClick(type = "beat", vol = 1.0) {
       initAudio();
       const now = audioCtx.currentTime;
 
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      // Базовые частоты под классический деревянный маятник:
+      // accent — высокий "тик" (сильная доля), beat — основной "ток", sub — мягкий тихий "так" на "и"
+      let baseFreq = 820;
+      let duration = 0.032;
+      if (type === "accent") {
+        baseFreq = 1220;
+        duration = 0.036;
+      } else if (type === "sub") {
+        baseFreq = 620;
+        duration = 0.022;
+      }
 
-      osc1.type = "square";
-      osc2.type = "sine";
-      osc1.frequency.setValueAtTime(freq, now);
-      osc2.frequency.setValueAtTime(freq * 1.5, now);
+      // 1. Основной резонанс деревянного корпуса (быстрый спад высоты)
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(baseFreq * 1.45, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + duration);
 
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      oscGain.gain.setValueAtTime(vol * 1.15, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(outGainNode);
+      osc.connect(oscGain);
+      oscGain.connect(outGainNode);
 
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + duration);
-      osc2.stop(now + duration);
+      // 2. Короткий деревянный щелчок атаки (фильтрованный импульс)
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(baseFreq * 2.1, now);
+      filter.Q.setValueAtTime(3.2, now);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(vol * 1.35, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(outGainNode);
+
+      osc.start(now);
+      osc.stop(now + duration);
+      noise.start(now);
+      noise.stop(now + 0.015);
     }
 
     function playSnare(accent = false) {
@@ -727,9 +761,9 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(accent ? 240 : 195, now);
+      osc.frequency.setValueAtTime(accent ? 230 : 190, now);
       osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
-      gain.gain.setValueAtTime(accent ? 0.95 : 0.65, now);
+      gain.gain.setValueAtTime(accent ? 0.9 : 0.6, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
       osc.connect(gain);
       gain.connect(outGainNode);
@@ -935,13 +969,13 @@
 
       const quarterMs = 60000 / bpm;
 
-      if (chkMetro.checked) playClick(1250, 0.9);
+      if (chkMetro.checked) playClick("accent", 1.0);
 
       countdownTimer = setInterval(() => {
         count--;
         if (count >= 1) {
           countdownNum.textContent = count;
-          if (chkMetro.checked) playClick(1000, 0.85);
+          if (chkMetro.checked) playClick("beat", 0.95);
         } else {
           clearInterval(countdownTimer);
           countdownOverlay.classList.remove("show");
@@ -977,10 +1011,10 @@
       const isDownbeat = currentStep === 0 || currentStep === 4;
 
       if (isQuarter && chkMetro.checked) {
-        const freq = (isDownbeat && chkAccent.checked) ? 1400 : 1050;
-        playClick(freq, 0.85);
+        const clickType = (isDownbeat && chkAccent.checked) ? "accent" : "beat";
+        playClick(clickType, 1.0);
       } else if (!isQuarter && chkSub.checked) {
-        playClick(750, 0.45);
+        playClick("sub", 0.5);
       }
 
       if (note && note.dur !== "8r") {
@@ -1077,8 +1111,6 @@
         source.connect(micGainNode);
         micGainNode.connect(analyser);
 
-        // Автоматически поднимаем громкость клика до 220% при включении микрофона,
-        // чтобы компенсировать переход телефона в разговорный аудиопрофиль
         if (parseInt(volSlider.value, 10) < 220) {
           volSlider.value = 220;
           volVal.textContent = "220%";
