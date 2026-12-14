@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Барабанный тренажёр с микрофоном и нотами v6 (размер 2/4 — Упражнения 1–5)</title>
+  <title>Барабанный тренажёр с микрофоном и нотами v8 (размер 2/4 — Упражнения 1–5)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -34,14 +34,14 @@
     }
 
     h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       margin: 0 0 6px;
     }
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 16px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
     }
 
     .card {
@@ -103,7 +103,6 @@
       height: auto;
     }
 
-    /* Отдельная строка долей метронома */
     .beats-row-title {
       font-size: 0.85rem;
       color: var(--muted);
@@ -111,6 +110,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .beats-grid {
@@ -126,7 +127,6 @@
       padding: 8px 4px;
       text-align: center;
       transition: transform 0.08s, background 0.08s, border-color 0.08s;
-      position: relative;
     }
 
     .beat-cell.strong {
@@ -141,7 +141,7 @@
     }
 
     .beat-cell .beat-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       display: block;
     }
@@ -151,14 +151,13 @@
     }
 
     .beat-cell .beat-badge {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       min-height: 16px;
       display: block;
       margin-top: 2px;
     }
 
-    /* Активная доля (бегунок) */
     .beat-cell.active {
       transform: translateY(-2px);
       border-color: var(--accent);
@@ -166,7 +165,6 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
-    /* Статусы попадания хлопка в долю */
     .beat-cell.hit-exact {
       background: rgba(34, 197, 94, 0.25);
       border-color: var(--green);
@@ -243,10 +241,11 @@
       padding: 8px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .tempo-box input[type="range"] {
-      width: 150px;
+      width: 140px;
       cursor: pointer;
     }
 
@@ -289,7 +288,7 @@
     .sound-options {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       margin-top: 6px;
     }
 
@@ -308,7 +307,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 10px;
       margin: 12px 0;
     }
@@ -326,18 +325,28 @@
     .c-warn { color: var(--yellow); }
     .c-bad  { color: var(--red); }
 
+    .meter-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      background: var(--card-2);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
     .meter-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
-      margin-top: 10px;
+      gap: 10px;
     }
 
     .meter-bar-wrap {
       flex: 1;
-      min-width: 180px;
-      height: 14px;
+      min-width: 160px;
+      height: 16px;
       background: #0b1120;
       border-radius: 999px;
       overflow: hidden;
@@ -349,7 +358,34 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      transition: width 0.05s linear;
+      transition: width 0.04s linear;
+    }
+
+    .thresh-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 4px #000;
+      left: 15%;
+    }
+
+    .hit-flash {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .hit-flash.triggered {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
     }
 
     .tip {
@@ -361,7 +397,7 @@
     .countdown-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.88);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -398,7 +434,7 @@
   <div class="container">
     <h1>🥁 Барабанный тренажёр с микрофоном и нотами (2/4)</h1>
     <div class="subtitle">
-      Упражнения №1–№5: перед стартом даётся отсчёт на 4 счёта в выбранном темпе (4 — 3 — 2 — 1), затем запускается ритм и проверка попаданий в ноты и доли
+      Упражнения №1–№5: отсчёт 4 — 3 — 2 — 1 в выбранном темпе, затем ритм и проверка попаданий в ноты и доли
     </div>
 
     <div class="card">
@@ -429,6 +465,12 @@
           <input type="range" id="tempoSlider" min="30" max="160" value="48" />
           <span class="tempo-val" id="tempoVal">48 BPM</span>
         </div>
+
+        <div class="tempo-box">
+          <label for="volSlider">🔊 Громкость клика:</label>
+          <input type="range" id="volSlider" min="20" max="300" step="10" value="160" />
+          <span class="tempo-val" id="volVal">160%</span>
+        </div>
       </div>
 
       <div>
@@ -458,6 +500,7 @@
       <div class="controls-row" style="margin-bottom: 6px;">
         <button class="btn-mic" id="micBtn">🎙 Включить микрофон</button>
         <button class="btn-secondary" id="resetBtn">Сбросить счёт</button>
+        <span class="hit-flash" id="hitFlash">Ожидание звука</span>
       </div>
 
       <div class="stats-grid">
@@ -479,18 +522,31 @@
         </div>
       </div>
 
-      <div class="meter-row">
-        <span>Уровень звука:</span>
-        <div class="meter-bar-wrap">
-          <div class="meter-bar" id="levelBar"></div>
+      <div class="meter-block">
+        <div class="meter-row">
+          <span>Уровень сигнала:</span>
+          <div class="meter-bar-wrap">
+            <div class="meter-bar" id="levelBar"></div>
+            <div class="thresh-marker" id="threshMarker"></div>
+          </div>
+          <span id="levelPct" style="min-width: 38px; font-weight: 700;">0%</span>
         </div>
-        <label for="threshSlider">Порог хлопка:</label>
-        <input type="range" id="threshSlider" min="2" max="50" value="10" />
-        <span id="threshVal">10%</span>
+
+        <div class="meter-row">
+          <label for="threshSlider">Порог срабатывания:</label>
+          <input type="range" id="threshSlider" min="2" max="80" value="15" style="flex:1; min-width:120px;" />
+          <span id="threshVal" style="min-width:38px; font-weight:700;">15%</span>
+        </div>
+
+        <div class="meter-row">
+          <label for="gainSlider">Усиление микрофона (для телефона):</label>
+          <input type="range" id="gainSlider" min="1" max="12" step="0.5" value="4" style="flex:1; min-width:120px;" />
+          <span id="gainVal" style="min-width:38px; font-weight:700;">4.0x</span>
+        </div>
       </div>
 
       <div class="tip">
-        Совет: если играете с микрофоном, лучше использовать наушники или отключить звук ударов тренажёра, чтобы микрофон не ловил колонки.
+        Почему звук тише при включении микрофона: Android и iOS при запуске микрофона переводят телефон из режима «Медиа» в режим «Разговор» (уменьшая громкость динамика). В этой версии добавлен усилитель клика («Громкость клика» до 300%) с пробивным тембром, а боковыми кнопками телефона теперь регулируется «Громкость при разговоре».
       </div>
     </div>
   </div>
@@ -571,19 +627,22 @@
     let stepTimer = null;
     let currentStep = -1;
 
-    // Статусы попаданий по каждому из 8 шагов текущего цикла: null | 'exact' | 'close' | 'miss'
     let stepResults = new Array(8).fill(null);
 
     let exactCount = 0;
     let closeCount = 0;
     let missCount = 0;
-    let expectedTimes = []; // { time: ms, step: number, hit: boolean }
+    let expectedTimes = [];
 
     let audioCtx = null;
+    let outGainNode = null;
+    let compressorNode = null;
     let micStream = null;
     let analyser = null;
+    let micGainNode = null;
     let micActive = false;
     let lastHitTime = 0;
+    let flashTimeout = null;
 
     const exTabs = document.getElementById("exTabs");
     const svg = document.getElementById("notationSvg");
@@ -591,6 +650,8 @@
     const startBtn = document.getElementById("startBtn");
     const tempoSlider = document.getElementById("tempoSlider");
     const tempoVal = document.getElementById("tempoVal");
+    const volSlider = document.getElementById("volSlider");
+    const volVal = document.getElementById("volVal");
     const chkMetro = document.getElementById("chkMetro");
     const metroLabel = document.getElementById("metroLabel");
     const chkSub = document.getElementById("chkSub");
@@ -602,48 +663,80 @@
     const micBtn = document.getElementById("micBtn");
     const resetBtn = document.getElementById("resetBtn");
     const levelBar = document.getElementById("levelBar");
+    const levelPct = document.getElementById("levelPct");
     const threshSlider = document.getElementById("threshSlider");
     const threshVal = document.getElementById("threshVal");
+    const threshMarker = document.getElementById("threshMarker");
+    const gainSlider = document.getElementById("gainSlider");
+    const gainVal = document.getElementById("gainVal");
+    const hitFlash = document.getElementById("hitFlash");
 
     function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Мастер-усилитель и лимитер для громкого чистого метронома на динамике телефона
+        outGainNode = audioCtx.createGain();
+        outGainNode.gain.setValueAtTime(parseInt(volSlider.value, 10) / 100, audioCtx.currentTime);
+
+        compressorNode = audioCtx.createDynamicsCompressor();
+        compressorNode.threshold.setValueAtTime(-6, audioCtx.currentTime);
+        compressorNode.knee.setValueAtTime(6, audioCtx.currentTime);
+        compressorNode.ratio.setValueAtTime(12, audioCtx.currentTime);
+        compressorNode.attack.setValueAtTime(0.002, audioCtx.currentTime);
+        compressorNode.release.setValueAtTime(0.08, audioCtx.currentTime);
+
+        outGainNode.connect(compressorNode);
+        compressorNode.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
       }
     }
 
-    function playClick(freq = 1000, vol = 0.35, duration = 0.04) {
+    // Пробивной щелчок метронома (square + sine), хорошо слышимый даже в разговорном профиле телефона
+    function playClick(freq = 1100, vol = 0.85, duration = 0.055) {
       initAudio();
-      const osc = audioCtx.createOscillator();
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+
+      osc1.type = "square";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.5, now);
+
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(outGainNode);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration);
+      osc2.stop(now + duration);
     }
 
     function playSnare(accent = false) {
       initAudio();
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(accent ? 210 : 180, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.09);
-      gain.gain.setValueAtTime(accent ? 0.5 : 0.3, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(accent ? 240 : 195, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
+      gain.gain.setValueAtTime(accent ? 0.95 : 0.65, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.1);
+      gain.connect(outGainNode);
+      osc.start(now);
+      osc.stop(now + 0.11);
     }
 
-    // Построение отдельной строки долей
     function buildBeatsRow() {
       beatsGrid.innerHTML = "";
       for (let s = 0; s < 8; s++) {
@@ -687,7 +780,6 @@
       }
     }
 
-    // Отрисовка нотного стана с отметками попаданий в ноты
     function renderSheet(activeStep = -1) {
       const ex = EXERCISES[currentExIndex];
       const staffY = 100;
@@ -708,13 +800,11 @@
         <circle cx="814" cy="${staffY + 8}" r="3.5" fill="#1e293b" />
       `;
 
-      // Вертикальная подсветка текущей доли на нотном стане
       if (activeStep >= 0 && activeStep < 8) {
         const ax = stepX[activeStep];
         out += `<rect x="${ax - 22}" y="18" width="44" height="172" rx="8" fill="rgba(56, 189, 248, 0.16)" />`;
       }
 
-      // Подписи счёта снизу (РАЗ И ДВА И)
       for (let s = 0; s < 8; s++) {
         const isCurrent = s === activeStep;
         const isStrong = s === 0 || s === 4;
@@ -722,24 +812,21 @@
         out += `<text x="${stepX[s]}" y="176" text-anchor="middle" font-size="14" font-weight="${isStrong || isCurrent ? "bold" : "normal"}" fill="${fill}">${countLabels[s]}</text>`;
       }
 
-      // Ноты и паузы + визуальная отметка попадания на самой ноте
       ex.notes.forEach((n, idx) => {
         const x = stepX[n.step];
         const isCurrent = n.step === activeStep;
         const res = stepResults[n.step];
 
-        // Цвет ноты зависит от результата попадания хлопка, затем от курсора
         let color = "#0f172a";
-        if (res === "exact") color = "#16a34a";      // зелёная нота
-        else if (res === "close") color = "#ca8a04"; // жёлтая нота
-        else if (res === "miss") color = "#dc2626";  // красная нота
+        if (res === "exact") color = "#16a34a";
+        else if (res === "close") color = "#ca8a04";
+        else if (res === "miss") color = "#dc2626";
         else if (isCurrent) color = "#0284c7";
 
         if (n.hand) {
           out += `<text x="${x}" y="34" text-anchor="middle" font-size="16" font-weight="bold" fill="${color}">${n.hand}</text>`;
         }
 
-        // Значок результата прямо над нотой (✔ / ≈ / ✖)
         if (res === "exact") {
           out += `<circle cx="${x}" cy="134" r="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
                   <text x="${x}" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#16a34a">✔</text>`;
@@ -757,7 +844,6 @@
             <path d="M ${x - 2} ${staffY - 6} Q ${x + 5} ${staffY - 4} ${x + 4} ${staffY - 10} L ${x - 2} ${staffY + 14}" stroke="${color}" stroke-width="2.2" fill="none" />
           `;
         } else {
-          // Ореол вокруг головки ноты при попадании
           if (res === "exact" || res === "close") {
             const halo = res === "exact" ? "rgba(34, 197, 94, 0.35)" : "rgba(234, 179, 8, 0.35)";
             out += `<circle cx="${x}" cy="${staffY}" r="14" fill="${halo}" />`;
@@ -801,12 +887,30 @@
       tempoVal.textContent = `${bpm} BPM`;
     };
 
+    volSlider.oninput = () => {
+      const v = parseInt(volSlider.value, 10);
+      volVal.textContent = `${v}%`;
+      if (outGainNode && audioCtx) {
+        outGainNode.gain.setValueAtTime(v / 100, audioCtx.currentTime);
+      }
+    };
+
     chkMetro.onchange = () => {
       metroLabel.classList.toggle("off", !chkMetro.checked);
     };
 
     threshSlider.oninput = () => {
-      threshVal.textContent = `${threshSlider.value}%`;
+      const val = parseInt(threshSlider.value, 10);
+      threshVal.textContent = `${val}%`;
+      threshMarker.style.left = `${val}%`;
+    };
+
+    gainSlider.oninput = () => {
+      const g = parseFloat(gainSlider.value);
+      gainVal.textContent = `${g.toFixed(1)}x`;
+      if (micGainNode && audioCtx) {
+        micGainNode.gain.setValueAtTime(g, audioCtx.currentTime);
+      }
     };
 
     startBtn.onclick = () => {
@@ -831,13 +935,13 @@
 
       const quarterMs = 60000 / bpm;
 
-      if (chkMetro.checked) playClick(1100, 0.4);
+      if (chkMetro.checked) playClick(1250, 0.9);
 
       countdownTimer = setInterval(() => {
         count--;
         if (count >= 1) {
           countdownNum.textContent = count;
-          if (chkMetro.checked) playClick(900, 0.35);
+          if (chkMetro.checked) playClick(1000, 0.85);
         } else {
           clearInterval(countdownTimer);
           countdownOverlay.classList.remove("show");
@@ -859,7 +963,6 @@
       if (!isRunning) return;
 
       const nextStep = (currentStep + 1) % 8;
-      // В начале нового 2-тактового цикла очищаем визуальные отметки прошлого прохода
       if (nextStep === 0) {
         stepResults.fill(null);
       }
@@ -874,10 +977,10 @@
       const isDownbeat = currentStep === 0 || currentStep === 4;
 
       if (isQuarter && chkMetro.checked) {
-        const freq = (isDownbeat && chkAccent.checked) ? 1300 : 900;
-        playClick(freq, 0.35);
+        const freq = (isDownbeat && chkAccent.checked) ? 1400 : 1050;
+        playClick(freq, 0.85);
       } else if (!isQuarter && chkSub.checked) {
-        playClick(650, 0.15);
+        playClick(750, 0.45);
       }
 
       if (note && note.dur !== "8r") {
@@ -887,9 +990,8 @@
         expectedTimes.push({ time: now, step: currentStep, hit: false });
       }
 
-      // Проверка пропущенных нот (окно 190 мс)
       expectedTimes.forEach(item => {
-        if (!item.hit && now - item.time > 190) {
+        if (!item.hit && now - item.time > 210) {
           item.hit = true;
           missCount++;
           if (stepResults[item.step] === null) {
@@ -898,7 +1000,7 @@
           updateStats();
         }
       });
-      expectedTimes = expectedTimes.filter(item => now - item.time < 700);
+      expectedTimes = expectedTimes.filter(item => now - item.time < 750);
 
       renderSheet(currentStep);
       updateBeatsRow(currentStep);
@@ -944,16 +1046,45 @@
         micBtn.textContent = "🎙 Включить микрофон";
         micBtn.classList.remove("active");
         levelBar.style.width = "0%";
+        levelPct.textContent = "0%";
         return;
       }
 
       try {
         initAudio();
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const constraints = {
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        };
+
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+
         const source = audioCtx.createMediaStreamSource(micStream);
+        micGainNode = audioCtx.createGain();
+        micGainNode.gain.setValueAtTime(parseFloat(gainSlider.value), audioCtx.currentTime);
+
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 512;
-        source.connect(analyser);
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.1;
+
+        source.connect(micGainNode);
+        micGainNode.connect(analyser);
+
+        // Автоматически поднимаем громкость клика до 220% при включении микрофона,
+        // чтобы компенсировать переход телефона в разговорный аудиопрофиль
+        if (parseInt(volSlider.value, 10) < 220) {
+          volSlider.value = 220;
+          volVal.textContent = "220%";
+          if (outGainNode) outGainNode.gain.setValueAtTime(2.2, audioCtx.currentTime);
+        }
+
         micActive = true;
         micBtn.textContent = "🎙 Микрофон включён";
         micBtn.classList.add("active");
@@ -963,25 +1094,38 @@
       }
     };
 
+    function triggerFlash() {
+      hitFlash.textContent = "💥 Удар пойман!";
+      hitFlash.classList.add("triggered");
+      clearTimeout(flashTimeout);
+      flashTimeout = setTimeout(() => {
+        hitFlash.textContent = "Ожидание звука";
+        hitFlash.classList.remove("triggered");
+      }, 180);
+    }
+
     function monitorMic() {
       if (!micActive) return;
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      analyser.getByteTimeDomainData(data);
+
+      const data = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(data);
 
       let maxAmp = 0;
       for (let i = 0; i < data.length; i++) {
-        const v = Math.abs(data[i] - 128) / 128;
-        if (v > maxAmp) maxAmp = v;
+        const absVal = Math.abs(data[i]);
+        if (absVal > maxAmp) maxAmp = absVal;
       }
 
-      const pct = Math.min(100, Math.round(maxAmp * 100));
+      const pct = Math.min(100, Math.round(Math.pow(maxAmp, 0.7) * 100));
       levelBar.style.width = pct + "%";
+      levelPct.textContent = pct + "%";
 
       const threshold = parseInt(threshSlider.value, 10);
       const now = performance.now();
 
-      if (pct >= threshold && now - lastHitTime > 120) {
+      if (pct >= threshold && now - lastHitTime > 110) {
         lastHitTime = now;
+        triggerFlash();
         if (isRunning) {
           registerHit(now);
         }
@@ -1004,13 +1148,13 @@
         }
       });
 
-      if (closest && minDiff <= 190) {
+      if (closest && minDiff <= 210) {
         closest.hit = true;
         const signedMs = Math.round(hitTime - closest.time);
         const sign = signedMs > 0 ? "+" : "";
         document.getElementById("statOffset").textContent = `${sign}${signedMs} мс`;
 
-        if (minDiff <= 80) {
+        if (minDiff <= 85) {
           exactCount++;
           stepResults[closest.step] = "exact";
         } else {
